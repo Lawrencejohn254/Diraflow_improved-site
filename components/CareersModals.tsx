@@ -3,10 +3,13 @@
 // Careers application modals. Ported from the inline script in careers.html:
 // same Supabase tables/bucket/edge function, same fields; now React state instead of getElementById.
 import { useEffect, useState, type FormEvent } from 'react';
-import { ASSESSMENTS, OPEN_EVENT, type AssessmentKey, type OpenDetail } from '@/content/careers';
+import { OPEN_EVENT, type OpenDetail, type Question } from '@/content/careers';
+import { deadlinePassed } from '@/lib/cms/job-types';
 import { SEND_APPLICATION_EMAIL_URL, SUPABASE_ANON_KEY, getSupabase, uploadResume } from '@/lib/supabase';
 
 type Msg = { kind: 'success' | 'error'; text: string } | null;
+/** What the application form needs to know about a job, loaded fresh from the database when it is opened. */
+type ModalJob = { id: string; title: string; questions: Question[] };
 
 const GENERIC_ERROR = 'please try again or contact us directly.';
 const errText = (err: unknown) => (err instanceof Error && err.message ? err.message : (err as { message?: string })?.message || GENERIC_ERROR);
@@ -39,8 +42,9 @@ function useBodyLock(locked: boolean) {
   }, [locked]);
 }
 
-function AssessmentModal({ type, open, formKey, onClose }: { type: AssessmentKey; open: boolean; formKey: number; onClose: () => void }) {
-  const cfg = ASSESSMENTS[type];
+function AssessmentModal({ job, open, formKey, onClose }: { job: ModalJob | null; open: boolean; formKey: number; onClose: () => void }) {
+  const position = job?.title ?? '';
+  const questions = job?.questions ?? [];
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<Msg>(null);
   useEffect(() => { if (open) setMsg(null); }, [open, formKey]);
@@ -57,7 +61,7 @@ function AssessmentModal({ type, open, formKey, onClose }: { type: AssessmentKey
       fd.forEach((v, k) => { if (/^q\d+$/.test(k)) answers[k] = String(v); });
       const now = new Date().toISOString();
       const payload = {
-        position: str(fd, 'position'), full_name: str(fd, 'full_name'), email: str(fd, 'email'), phone: str(fd, 'phone'),
+        position: str(fd, 'position'), job_id: job?.id ?? null, full_name: str(fd, 'full_name'), email: str(fd, 'email'), phone: str(fd, 'phone'),
         country: str(fd, 'country'), city: str(fd, 'city'), timezone: str(fd, 'timezone'), occupation: str(fd, 'occupation'),
         previous_experience: str(fd, 'previous_experience'), years_experience: str(fd, 'years_experience'),
         exp_annotation: flag(fd, 'exp_annotation'), exp_labeling: flag(fd, 'exp_labeling'), exp_ai_training: flag(fd, 'exp_ai_training'),
@@ -85,17 +89,17 @@ function AssessmentModal({ type, open, formKey, onClose }: { type: AssessmentKey
   }
 
   return (
-    <div className={"modal-overlay" + (open ? " open" : "")} id="assessment-modal" onClick={e => { if (e.target === e.currentTarget) onClose(); }}><div className="modal-box"><button className="modal-close" onClick={onClose} aria-label="Close">✕</button><h3 id="modal-title">{cfg.title}</h3><p className="modal-sub" id="modal-sub">{cfg.sub}</p><form id="assessment-form" key={formKey} onSubmit={onSubmit}><input type="hidden" id="position-field" name="position" value={cfg.position} readOnly /><div className="form-section-label">Personal details</div><div className="form-row"><div className="form-field"><label>Full name *</label><input type="text" name="full_name" required /></div><div className="form-field"><label>Email address *</label><input type="email" name="email" required /></div></div><div className="form-row"><div className="form-field"><label>Phone number *</label><input type="tel" name="phone" required /></div><div className="form-field"><label>Country *</label><input type="text" name="country" required /></div></div><div className="form-row"><div className="form-field"><label>City *</label><input type="text" name="city" required /></div><div className="form-field"><label>Time zone *</label><input type="text" name="timezone" placeholder="e.g. GMT+3" required /></div></div><div className="form-section-label">Professional details</div><div className="form-row"><div className="form-field"><label>Current occupation *</label><input type="text" name="occupation" required /></div><div className="form-field"><label>Years of experience *</label>{" "}<select name="years_experience" required><option value="">Select…</option><option>Less than 1 year</option><option>1–2 years</option><option>3–5 years</option><option>5+ years</option></select></div></div><div className="form-field"><label>Previous work experience *</label><textarea name="previous_experience" required placeholder="Briefly describe relevant roles or projects" /></div><div className="form-field"><label>Experience with (select all that apply)</label><div className="form-field-checks"><label className="form-check"><input type="checkbox" name="exp_annotation" /> Image annotation</label>{" "}<label className="form-check"><input type="checkbox" name="exp_labeling" /> Data labeling</label>{" "}<label className="form-check"><input type="checkbox" name="exp_ai_training" /> AI training data</label>{" "}<label className="form-check"><input type="checkbox" name="exp_qa" /> Quality assurance</label>{" "}<label className="form-check"><input type="checkbox" name="exp_image_eval" /> Image evaluation</label></div></div><div className="form-row"><div className="form-field"><label>Languages spoken *</label><input type="text" name="languages" placeholder="e.g. English, Swahili" required /></div><div className="form-field"><label>Computer skills *</label>{" "}<select name="computer_skills" required><option value="">Select…</option><option>Basic</option><option>Intermediate</option><option>Advanced</option></select></div></div><div className="form-row"><div className="form-field"><label>Internet availability *</label>{" "}<select name="internet_availability" required><option value="">Select…</option><option>Stable, all day</option><option>Stable, limited hours</option><option>Occasionally unstable</option></select></div><div className="form-field"><label>Hours available per week *</label><input type="number" name="hours_per_week" min="1" max="80" required /></div></div><div className="form-field"><label>Resume / CV (PDF, DOC, or DOCX — max 10MB) *</label>{" "}<input type="file" name="resume" id="resume-input" accept=".pdf,.doc,.docx" required /></div><div id="assessment-questions">
+    <div className={"modal-overlay" + (open ? " open" : "")} id="assessment-modal" onClick={e => { if (e.target === e.currentTarget) onClose(); }}><div className="modal-box"><button className="modal-close" onClick={onClose} aria-label="Close">✕</button><h3 id="modal-title">{position ? `${position} — Application` : 'Application'}</h3><p className="modal-sub" id="modal-sub">{questions.length > 0 ? 'Tell us about yourself and complete the assessment below.' : 'Tell us about yourself and apply below.'}</p><form id="assessment-form" key={formKey} onSubmit={onSubmit}><input type="hidden" id="position-field" name="position" value={position} readOnly /><div className="form-section-label">Personal details</div><div className="form-row"><div className="form-field"><label>Full name *</label><input type="text" name="full_name" required /></div><div className="form-field"><label>Email address *</label><input type="email" name="email" required /></div></div><div className="form-row"><div className="form-field"><label>Phone number *</label><input type="tel" name="phone" required /></div><div className="form-field"><label>Country *</label><input type="text" name="country" required /></div></div><div className="form-row"><div className="form-field"><label>City *</label><input type="text" name="city" required /></div><div className="form-field"><label>Time zone *</label><input type="text" name="timezone" placeholder="e.g. GMT+3" required /></div></div><div className="form-section-label">Professional details</div><div className="form-row"><div className="form-field"><label>Current occupation *</label><input type="text" name="occupation" required /></div><div className="form-field"><label>Years of experience *</label>{" "}<select name="years_experience" required><option value="">Select…</option><option>Less than 1 year</option><option>1–2 years</option><option>3–5 years</option><option>5+ years</option></select></div></div><div className="form-field"><label>Previous work experience *</label><textarea name="previous_experience" required placeholder="Briefly describe relevant roles or projects" /></div><div className="form-field"><label>Experience with (select all that apply)</label><div className="form-field-checks"><label className="form-check"><input type="checkbox" name="exp_annotation" /> Image annotation</label>{" "}<label className="form-check"><input type="checkbox" name="exp_labeling" /> Data labeling</label>{" "}<label className="form-check"><input type="checkbox" name="exp_ai_training" /> AI training data</label>{" "}<label className="form-check"><input type="checkbox" name="exp_qa" /> Quality assurance</label>{" "}<label className="form-check"><input type="checkbox" name="exp_image_eval" /> Image evaluation</label></div></div><div className="form-row"><div className="form-field"><label>Languages spoken *</label><input type="text" name="languages" placeholder="e.g. English, Swahili" required /></div><div className="form-field"><label>Computer skills *</label>{" "}<select name="computer_skills" required><option value="">Select…</option><option>Basic</option><option>Intermediate</option><option>Advanced</option></select></div></div><div className="form-row"><div className="form-field"><label>Internet availability *</label>{" "}<select name="internet_availability" required><option value="">Select…</option><option>Stable, all day</option><option>Stable, limited hours</option><option>Occasionally unstable</option></select></div><div className="form-field"><label>Hours available per week *</label><input type="number" name="hours_per_week" min="1" max="80" required /></div></div><div className="form-field"><label>Resume / CV (PDF, DOC, or DOCX — max 10MB) *</label>{" "}<input type="file" name="resume" id="resume-input" accept=".pdf,.doc,.docx" required /></div>{questions.length > 0 && <div id="assessment-questions">
             <div className="form-section-label">Assessment</div>
-            {cfg.questions.map(q => (
+            {questions.map((q, i) => (
               <div className="question-block" key={q.name}>
-                <label>{q.label}</label>
+                <label>{`${i + 1}. ${q.label}`}</label>
                 {q.type === 'textarea'
                   ? <textarea name={q.name} required />
                   : <select name={q.name} required><option value="">Select…</option>{q.options?.map(o => <option key={o}>{o}</option>)}</select>}
               </div>
             ))}
-          </div><div className="modal-submit-row"><button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>{" "}<button type="submit" className="btn" id="submit-btn" disabled={busy}>{busy ? "Submitting…" : "Submit application →"}</button></div><p className={"form-msg" + (msg ? ` ${msg.kind} show` : "")} id="form-msg">{msg?.text}</p></form></div></div>
+          </div>}<div className="modal-submit-row"><button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>{" "}<button type="submit" className="btn" id="submit-btn" disabled={busy}>{busy ? "Submitting…" : "Submit application →"}</button></div><p className={"form-msg" + (msg ? ` ${msg.kind} show` : "")} id="form-msg">{msg?.text}</p></form></div></div>
   );
 }
 
@@ -158,7 +162,7 @@ function TalentPoolModal({ open, formKey, onClose }: { open: boolean; formKey: n
 
 export default function CareersModals() {
   const [modal, setModal] = useState<OpenDetail | null>(null);
-  const [lastAssessment, setLast] = useState<AssessmentKey>('annotation');
+  const [job, setJob] = useState<ModalJob | null>(null);
   const [keys, setKeys] = useState({ assessment: 0, talent: 0 });
   useBodyLock(modal !== null);
 
@@ -171,10 +175,13 @@ export default function CareersModals() {
         setModal('talent');
         return;
       }
-      const { data, error } = await getSupabase().from('job_settings').select('is_open').eq('job_name', ASSESSMENTS[action].position).single();
+      // Always check the database at click time, so a job closed or unpublished a minute ago cannot be applied to.
+      const { data, error } = await getSupabase().from('cms_jobs')
+        .select('id,title,assessment,accepts_applications,application_deadline').eq('id', action.jobId).maybeSingle();
       if (error) { console.error(error); alert('Unable to check application status. Please try again.'); return; }
-      if (!data.is_open) { alert('Applications for this position are currently closed. Join our talent pool to be notified when it opens.'); return; }
-      setLast(action);
+      if (!data) { alert('This position is no longer available. Join our talent pool to be notified when new roles open.'); return; }
+      if (!data.accepts_applications || deadlinePassed(data.application_deadline)) { alert('Applications for this position are currently closed. Join our talent pool to be notified when it opens.'); return; }
+      setJob({ id: data.id, title: data.title, questions: (data.assessment ?? []) as Question[] });
       setKeys(k => ({ ...k, assessment: k.assessment + 1 }));
       setModal(action);
     }
@@ -187,7 +194,7 @@ export default function CareersModals() {
 
   return (
     <>
-      <AssessmentModal type={lastAssessment} open={modal === 'annotation' || modal === 'quality'} formKey={keys.assessment} onClose={close} />
+      <AssessmentModal job={job} open={typeof modal === 'object' && modal !== null} formKey={keys.assessment} onClose={close} />
       <TalentPoolModal open={modal === 'talent'} formKey={keys.talent} onClose={close} />
     </>
   );

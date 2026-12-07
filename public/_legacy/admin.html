@@ -3068,6 +3068,14 @@ async function exportInsightsPDF() {
     return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
 
+  // Question text for an answer key (q1, q2...), from the questions saved with the application when it was submitted.
+  // Older applications have no saved questions, so they keep showing just "Question N".
+  function questionLabel(app, key) {
+    const snap = Array.isArray(app.assessment_snapshot) ? app.assessment_snapshot : [];
+    const q = snap.find(x => x && x.name === key);
+    return q && q.label ? ': ' + esc(q.label) : '';
+  }
+
   function fmtDateTime(iso) {
     if (!iso) return '—';
     return new Date(iso).toLocaleString('en-GB', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
@@ -3909,7 +3917,7 @@ renderTalentPool();
         <div class="profile-card panel-section" style="margin-top:1.25rem;">
           <div class="panel-section-title">Assessment answers</div>
           ${Object.keys(answers).length
-            ? Object.entries(answers).map(([k,v]) => `<div class="qa-item"><div class="qa-q">Question ${k.replace('q','')}</div><div class="qa-a">${esc(v)}</div></div>`).join('')
+            ? Object.entries(answers).map(([k,v]) => `<div class="qa-item"><div class="qa-q">Question ${k.replace('q','')}${questionLabel(app,k)}</div><div class="qa-a">${esc(v)}</div></div>`).join('')
             : '<p style="color:var(--fg2);font-size:.875rem;">No answers recorded.</p>'}
         </div>
       </div>

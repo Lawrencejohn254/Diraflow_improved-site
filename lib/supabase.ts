@@ -11,6 +11,7 @@ const anonKey =
 let client: SupabaseClient | null = null;
 export const getSupabase = () => (client ??= createClient(url, anonKey));
 
+export const SUPABASE_URL = url;
 export const SEND_APPLICATION_EMAIL_URL = `${url}/functions/v1/send-application-email`;
 export const SUPABASE_ANON_KEY = anonKey;
 

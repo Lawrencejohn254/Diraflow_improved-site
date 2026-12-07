@@ -1,0 +1,12 @@
+PHASE 4: COMPLETE FILES (NO PATCH NEEDED)
+
+1. Unzip this over your project root and choose "Replace" for every file that already exists.
+   (It contains the new files AND complete copies of the 11 edited files, so git apply is not needed.)
+2. Stop the dev server (Ctrl+C), then run: npm run dev
+3. Run supabase/migrations/20261201150000_cms_site_settings.sql in the Supabase SQL Editor.
+4. Follow the test checklist in CMS-PHASE4-INSTALL.md (step 3).
+
+Files this overwrites (all were last changed by Phases 2-3 or earlier):
+  app/(site)/layout.tsx, app/api/cms/revalidate/route.ts, components/SiteChrome.tsx,
+  components/admin/cms/api.ts, components/admin/cms/cms.css, components/admin/icons.css,
+  components/admin/views.tsx, lib/admin/tabs.ts, lib/cms/public.ts, lib/cms/revalidation.ts, lib/cms/types.ts

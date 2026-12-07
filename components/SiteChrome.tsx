@@ -1,7 +1,9 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { Nav, Drawer, Footer } from './chrome.generated';
+import type { AnnouncementSettings, NavigationSettings, SiteSettings } from '@/lib/cms/site-config';
+import { Nav, Drawer } from './chrome/NavDrawer';
+import AnnouncementBar from './chrome/AnnouncementBar';
 import SiteEffects from './SiteEffects';
 
 // Pages that live "under" a nav item highlight that item.
@@ -11,7 +13,10 @@ const GROUPS: Record<string, string[]> = {
   '/blog': ['/blog-posts'],
 };
 
-export function SiteHeader() {
+/** Announcement banner, header and mobile menu. Content comes from Admin → Website → Site settings. */
+export function SiteHeader({ site, navigation, announcement, copyright }: {
+  site: SiteSettings; navigation: NavigationSettings; announcement: AnnouncementSettings | null; copyright: string;
+}) {
   const pathname = usePathname();
   const [drawerOpen, setOpen] = useState(false);
   const openDrawer = useCallback(() => setOpen(true), []);
@@ -27,8 +32,6 @@ export function SiteHeader() {
 
   const active = (href: string) =>
     pathname === href || (GROUPS[href] ?? []).some(g => pathname === g || pathname.startsWith(g + '/'));
-  const p = { pathname, active, drawerOpen, openDrawer, closeDrawer };
-  return (<><Nav {...p} /><Drawer {...p} /><SiteEffects /></>);
+  const p = { site, navigation, copyright, active, drawerOpen, openDrawer, closeDrawer };
+  return (<>{announcement && <AnnouncementBar a={announcement} />}<Nav {...p} /><Drawer {...p} /><SiteEffects /></>);
 }
-
-export function SiteFooter() { return <Footer />; }

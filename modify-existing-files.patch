@@ -1,0 +1,70 @@
+diff --git a/components/admin/icons.css b/components/admin/icons.css
+index a040e8e..820d710 100644
+--- a/components/admin/icons.css
++++ b/components/admin/icons.css
+@@ -13,3 +13,4 @@
+ .nav-reports{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M14%203H6a2%202%200%200%200-2%202v14a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V9z'/%3E%3Cpath%20d='M8%2017v-3M12%2017v-6M16%2017v-4'/%3E%3C/svg%3E")}
+ .nav-security{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%203%204%206v6c0%205%203.4%208.4%208%209%204.6-.6%208-4%208-9V6z'/%3E%3C/svg%3E")}
+ .nav-syshealth{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='4'%20width='18'%20height='7'%20rx='2'/%3E%3Crect%20x='3'%20y='13'%20width='18'%20height='7'%20rx='2'/%3E%3Cpath%20d='M7%207.5h.01M7%2016.5h.01'/%3E%3C/svg%3E")}
++.nav-pages{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='9'/%3E%3Cpath%20d='M3%2012h18M12%203a14%2014%200%200%201%200%2018M12%203a14%2014%200%200%200%200%2018'/%3E%3C/svg%3E")}
+diff --git a/components/admin/views.tsx b/components/admin/views.tsx
+index cfb22ca..66cdba3 100644
+--- a/components/admin/views.tsx
++++ b/components/admin/views.tsx
+@@ -2,11 +2,13 @@
+ import type { Member } from '@/lib/admin/auth';
+ import type { TabId } from '@/lib/admin/tabs';
+ import Dashboard from './Dashboard';
++import PagesManager from './cms/PagesManager';
+ 
+ /** React implementations of migrated tabs. Add a case here and set `native: true` for the tab in lib/admin/tabs.ts. */
+ export function NativeView({ tab, member, go, openApp }: { tab: TabId; member: Member; go: (tab: TabId) => void; openApp: (id: string) => void }) {
+   switch (tab) {
+     case 'dashboard': return <Dashboard member={member} go={go} openApp={openApp} />;
++    case 'pages': return <PagesManager />;
+     default: return <div className="adm-empty">The {tab} page has not been migrated yet.</div>;
+   }
+ }
+diff --git a/lib/admin/tabs.ts b/lib/admin/tabs.ts
+index 7d88b98..21d0520 100644
+--- a/lib/admin/tabs.ts
++++ b/lib/admin/tabs.ts
+@@ -3,15 +3,17 @@
+ // its component to components/admin/views.tsx and setting native: true here.
+ export type TabId =
+   | 'dashboard' | 'applications' | 'talent' | 'pipeline' | 'tasks' | 'leave' | 'calendar' | 'insights'
++  | 'pages'
+   | 'members' | 'assignments' | 'activity' | 'reports' | 'security' | 'syshealth';
+ 
+-export type TabDef = { id: TabId; label: string; group: 'Overview' | 'Recruitment' | 'Workspace' | 'Administration'; adminOnly?: boolean; native?: boolean };
++export type TabDef = { id: TabId; label: string; group: 'Overview' | 'Recruitment' | 'Website' | 'Workspace' | 'Administration'; adminOnly?: boolean; native?: boolean };
+ 
+ export const TABS: TabDef[] = [
+   { id: 'dashboard', label: 'Dashboard', group: 'Overview', native: true },
+   { id: 'applications', label: 'Applications', group: 'Recruitment' },
+   { id: 'talent', label: 'Talent Pool', group: 'Recruitment' },
+   { id: 'pipeline', label: 'Pipeline', group: 'Recruitment' },
++  { id: 'pages', label: 'Website pages', group: 'Website', adminOnly: true, native: true },
+   { id: 'tasks', label: 'Tasks', group: 'Workspace' },
+   { id: 'leave', label: 'Leave', group: 'Workspace' },
+   { id: 'calendar', label: 'Calendar', group: 'Workspace' },
+@@ -24,6 +26,6 @@ export const TABS: TabDef[] = [
+   { id: 'syshealth', label: 'System Health', group: 'Administration', adminOnly: true },
+ ];
+ 
+-export const GROUPS = ['Overview', 'Recruitment', 'Workspace', 'Administration'] as const;
++export const GROUPS = ['Overview', 'Recruitment', 'Website', 'Workspace', 'Administration'] as const;
+ export const isTabId = (v: string | undefined): v is TabId => !!v && TABS.some(t => t.id === v);
+ export const DEFAULT_TAB: TabId = 'dashboard';
+diff --git a/lib/supabase.ts b/lib/supabase.ts
+index 666da82..c8747f2 100644
+--- a/lib/supabase.ts
++++ b/lib/supabase.ts
+@@ -11,6 +11,7 @@ const anonKey =
+ let client: SupabaseClient | null = null;
+ export const getSupabase = () => (client ??= createClient(url, anonKey));
+ 
++export const SUPABASE_URL = url;
+ export const SEND_APPLICATION_EMAIL_URL = `${url}/functions/v1/send-application-email`;
+ export const SUPABASE_ANON_KEY = anonKey;
+ 

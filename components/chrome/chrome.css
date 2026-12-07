@@ -1,0 +1,12 @@
+/* Announcement banner. Sits above the sticky header and scrolls away with the page. */
+.cms-announce{ display:flex; align-items:center; justify-content:center; gap:.75rem; padding:.55rem 1rem; font-size:.875rem; line-height:1.4; text-align:center; border-bottom:1px solid var(--border); background:#eef4ff; color:#10213f; }
+.cms-announce p{ margin:0; }
+.cms-announce a{ font-weight:700; text-decoration:underline; text-underline-offset:2px; color:inherit; }
+.cms-announce button{ all:unset; cursor:pointer; padding:.15rem .4rem; border-radius:6px; font-size:.9rem; line-height:1; opacity:.7; flex-shrink:0; }
+.cms-announce button:hover{ opacity:1; }
+.cms-announce button:focus-visible, .cms-announce a:focus-visible{ outline:2px solid currentColor; outline-offset:2px; }
+.cms-announce-success{ background:#ecfdf3; color:#0b3d24; }
+.cms-announce-warning{ background:#fff7e6; color:#5c3d00; }
+[data-theme="dark"] .cms-announce{ background:#14233d; color:#dbe7ff; }
+[data-theme="dark"] .cms-announce-success{ background:#0f2a1d; color:#c9f5dc; }
+[data-theme="dark"] .cms-announce-warning{ background:#2e2410; color:#ffe2a8; }

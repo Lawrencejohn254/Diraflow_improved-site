@@ -1,0 +1,334 @@
+diff --git a/app/(site)/careers/page.tsx b/app/(site)/careers/page.tsx
+index 36bdc86..7e0d7b9 100644
+--- a/app/(site)/careers/page.tsx
++++ b/app/(site)/careers/page.tsx
+@@ -1,6 +1,8 @@
+ import type { Metadata } from 'next';
+ import CareerButton from '@/components/CareerButton';
+ import CareersModals from '@/components/CareersModals';
++import JobCards from '@/components/careers/JobCards';
++import { getPublishedJobs } from '@/lib/cms/jobs';
+ import { CSS } from './legacy';
+ 
+ export const metadata: Metadata = {
+@@ -8,13 +10,17 @@ export const metadata: Metadata = {
+   "description": "Join Diraflow and help shape the future of AI training data. We're hiring researchers, engineers, and experts."
+ };
+ 
+-export default function Page() {
++// Openings come from the CMS. Publishing refreshes this page immediately; this is the safety net.
++export const revalidate = 300;
++
++export default async function Page() {
++  const { jobs, preview } = await getPublishedJobs();
+   return (
+     <>
+       {CSS && <style dangerouslySetInnerHTML={{ __html: CSS }} />}
+ <section className="page-head"><div className="page-head-bg"></div><div className="container"><div className="section-label fade-up fade-up-1">Work with us</div><h1 className="fade-up fade-up-2">Help build the <em>future</em><br />of AI training data</h1><p className="fade-up fade-up-3">A small, high-conviction team working on one of the most consequential problems in AI. If you care deeply about quality and want meaningful, lasting work — we'd love to hear from you.</p></div></section>
+ <section className="block" style={{ background: "var(--bg2)" }}><div className="container"><div className="section-label">Why Diraflow</div><h2 className="section-title" style={{ marginBottom: "3rem" }}>Where <em>quality obsessives</em> do their best work</h2><div className="grid-3"><div className="card card-glow"><div className="card-icon">🎯</div><h3>Meaningful work</h3><p>The data we build today shapes AI models used by millions. Every dataset has real downstream impact on how AI systems reason, behave, and stay safe.</p></div><div className="card card-glow"><div className="card-icon">🌍</div><h3>Remote-first, globally diverse</h3><p>Our team spans four continents. We work asynchronously with thoughtful documentation, and meet in person twice a year.</p></div><div className="card card-glow"><div className="card-icon">📈</div><h3>Real ownership</h3><p>Early-stage means real responsibility. You'll own problems end-to-end, work directly with clients, and have a direct line to leadership on every decision.</p></div><div className="card card-glow"><div className="card-icon">🧠</div><h3>Expert colleagues</h3><p>Work alongside PhDs, former AI lab researchers, and seasoned ML engineers who take their craft seriously and love sharing what they know.</p></div><div className="card card-glow"><div className="card-icon">💰</div><h3>Competitive compensation</h3><p>Salary benchmarked to top-tier tech, equity, learning budget, health coverage, and generous leave. We invest in our people.</p></div><div className="card card-glow"><div className="card-icon">⚖️</div><h3>Safety-first culture</h3><p>We take AI safety seriously at the company level. Ethical considerations are part of every project decision — not an afterthought.</p></div></div></div></section>
+-<section className="block" id="roles" style={{ background: "var(--bg2)" }}><div className="container"><div className="section-label">Open positions</div><h2 className="section-title" style={{ marginBottom: "3rem" }}>Current <em>openings</em></h2><div className="job-card"><h3>Image Annotation Specialist</h3><p className="job-tagline">Remote · Contract · AI Training Data</p><p className="job-desc">Join our AI training data team and help improve machine learning models by accurately labeling and reviewing image datasets.</p><div className="job-card-grid"><div><h4>Responsibilities</h4><ul><li>Annotate images using provided guidelines</li><li>Identify objects, categories, attributes, and visual elements</li><li>Maintain high accuracy and consistency across datasets</li><li>Review annotations and correct mistakes</li><li>Follow detailed project instructions</li><li>Provide feedback when guidelines are unclear</li></ul></div><div><h4>Requirements</h4><ul><li>Excellent attention to detail</li><li>Ability to follow written instructions</li><li>Strong visual recognition skills</li><li>Reliable internet connection</li><li>Basic computer skills</li><li>Previous annotation experience is an advantage</li></ul></div></div><CareerButton action="annotation" className="btn">Start Assessment →</CareerButton></div><div className="job-card"><h3>Image Quality Assessment Specialist</h3><p className="job-tagline">Remote · Contract · AI Evaluation</p><p className="job-desc">Evaluate images and AI-generated visual content to ensure accuracy, realism, and quality standards.</p><div className="job-card-grid"><div><h4>Responsibilities</h4><ul><li>Compare images and determine quality differences</li><li>Evaluate realism, clarity, composition, and visual accuracy</li><li>Identify defects and inconsistencies</li><li>Provide structured quality feedback</li><li>Review AI-generated images against evaluation criteria</li></ul></div><div><h4>Requirements</h4><ul><li>Strong visual judgment</li><li>High attention to small details</li><li>Ability to make objective decisions</li><li>Understanding of image quality concepts</li><li>Experience with digital images or AI evaluation is a plus</li></ul></div></div><CareerButton action="quality" className="btn">Start Assessment →</CareerButton></div><div className="job-card" style={{ borderColor: "#c8922a" }}><h3>Join Our Talent Pool</h3><p className="job-tagline">Remote · All roles · Ongoing</p><p className="job-desc">Not seeing an open role that fits right now? Join our talent pool so we can reach out directly the moment a matching position opens.</p><CareerButton action="talent" className="btn">Join the Talent Pool →</CareerButton></div></div></section>
++<section className="block" id="roles" style={{ background: "var(--bg2)" }}><div className="container"><div className="section-label">Open positions</div><h2 className="section-title" style={{ marginBottom: "3rem" }}>Current <em>openings</em></h2>{preview && <p className="job-tagline" role="status">Preview mode: you are seeing draft jobs that visitors cannot see. <a href={'/api/cms/preview?redirect=' + encodeURIComponent('/careers')}>Exit preview</a></p>}<JobCards jobs={jobs} preview={preview} /><div className="job-card" style={{ borderColor: "#c8922a" }}><h3>Join Our Talent Pool</h3><p className="job-tagline">Remote · All roles · Ongoing</p><p className="job-desc">Not seeing an open role that fits right now? Join our talent pool so we can reach out directly the moment a matching position opens.</p><CareerButton action="talent" className="btn">Join the Talent Pool →</CareerButton></div></div></section>
+ <CareersModals />
+ 
+ <section className="block"><div className="container-narrow"><div className="section-label">How we hire</div><h2 className="section-title" style={{ marginBottom: "3rem" }}>Our <em>interview process</em></h2><div className="process-list"><div className="process-step"><div className="step-num">01</div><div><h3>Application submission</h3><p>Candidate completes their profile and assessment in one sitting — no separate sign-up required.</p></div></div><div className="process-step"><div className="step-num">02</div><div><h3>Manual review <span style={{ color: "var(--subtle)", fontWeight: "400", fontSize: ".875rem", marginLeft: ".5rem" }}>~1 week</span></h3><p>The Diraflow team reviews assessment answers and resume in detail before reaching a decision.</p></div></div><div className="process-step"><div className="step-num">03</div><div><h3>Evaluation decision</h3><p>Candidates receive their results and clear next steps by email once review is complete.</p></div></div><div className="process-step"><div className="step-num">04</div><div><h3>Interview or onboarding</h3><p>Successful candidates proceed to a short interview or directly into onboarding, depending on the role.</p></div></div></div></div></section>
+diff --git a/components/CareersModals.tsx b/components/CareersModals.tsx
+index 4f917f5..98598fa 100644
+--- a/components/CareersModals.tsx
++++ b/components/CareersModals.tsx
+@@ -3,10 +3,13 @@
+ // Careers application modals. Ported from the inline script in careers.html:
+ // same Supabase tables/bucket/edge function, same fields; now React state instead of getElementById.
+ import { useEffect, useState, type FormEvent } from 'react';
+-import { ASSESSMENTS, OPEN_EVENT, type AssessmentKey, type OpenDetail } from '@/content/careers';
++import { OPEN_EVENT, type OpenDetail, type Question } from '@/content/careers';
++import { deadlinePassed } from '@/lib/cms/job-types';
+ import { SEND_APPLICATION_EMAIL_URL, SUPABASE_ANON_KEY, getSupabase, uploadResume } from '@/lib/supabase';
+ 
+ type Msg = { kind: 'success' | 'error'; text: string } | null;
++/** What the application form needs to know about a job, loaded fresh from the database when it is opened. */
++type ModalJob = { id: string; title: string; questions: Question[] };
+ 
+ const GENERIC_ERROR = 'please try again or contact us directly.';
+ const errText = (err: unknown) => (err instanceof Error && err.message ? err.message : (err as { message?: string })?.message || GENERIC_ERROR);
+@@ -39,8 +42,9 @@ function useBodyLock(locked: boolean) {
+   }, [locked]);
+ }
+ 
+-function AssessmentModal({ type, open, formKey, onClose }: { type: AssessmentKey; open: boolean; formKey: number; onClose: () => void }) {
+-  const cfg = ASSESSMENTS[type];
++function AssessmentModal({ job, open, formKey, onClose }: { job: ModalJob | null; open: boolean; formKey: number; onClose: () => void }) {
++  const position = job?.title ?? '';
++  const questions = job?.questions ?? [];
+   const [busy, setBusy] = useState(false);
+   const [msg, setMsg] = useState<Msg>(null);
+   useEffect(() => { if (open) setMsg(null); }, [open, formKey]);
+@@ -57,7 +61,7 @@ function AssessmentModal({ type, open, formKey, onClose }: { type: AssessmentKey
+       fd.forEach((v, k) => { if (/^q\d+$/.test(k)) answers[k] = String(v); });
+       const now = new Date().toISOString();
+       const payload = {
+-        position: str(fd, 'position'), full_name: str(fd, 'full_name'), email: str(fd, 'email'), phone: str(fd, 'phone'),
++        position: str(fd, 'position'), job_id: job?.id ?? null, full_name: str(fd, 'full_name'), email: str(fd, 'email'), phone: str(fd, 'phone'),
+         country: str(fd, 'country'), city: str(fd, 'city'), timezone: str(fd, 'timezone'), occupation: str(fd, 'occupation'),
+         previous_experience: str(fd, 'previous_experience'), years_experience: str(fd, 'years_experience'),
+         exp_annotation: flag(fd, 'exp_annotation'), exp_labeling: flag(fd, 'exp_labeling'), exp_ai_training: flag(fd, 'exp_ai_training'),
+@@ -85,17 +89,17 @@ function AssessmentModal({ type, open, formKey, onClose }: { type: AssessmentKey
+   }
+ 
+   return (
+-    <div className={"modal-overlay" + (open ? " open" : "")} id="assessment-modal" onClick={e => { if (e.target === e.currentTarget) onClose(); }}><div className="modal-box"><button className="modal-close" onClick={onClose} aria-label="Close">✕</button><h3 id="modal-title">{cfg.title}</h3><p className="modal-sub" id="modal-sub">{cfg.sub}</p><form id="assessment-form" key={formKey} onSubmit={onSubmit}><input type="hidden" id="position-field" name="position" value={cfg.position} readOnly /><div className="form-section-label">Personal details</div><div className="form-row"><div className="form-field"><label>Full name *</label><input type="text" name="full_name" required /></div><div className="form-field"><label>Email address *</label><input type="email" name="email" required /></div></div><div className="form-row"><div className="form-field"><label>Phone number *</label><input type="tel" name="phone" required /></div><div className="form-field"><label>Country *</label><input type="text" name="country" required /></div></div><div className="form-row"><div className="form-field"><label>City *</label><input type="text" name="city" required /></div><div className="form-field"><label>Time zone *</label><input type="text" name="timezone" placeholder="e.g. GMT+3" required /></div></div><div className="form-section-label">Professional details</div><div className="form-row"><div className="form-field"><label>Current occupation *</label><input type="text" name="occupation" required /></div><div className="form-field"><label>Years of experience *</label>{" "}<select name="years_experience" required><option value="">Select…</option><option>Less than 1 year</option><option>1–2 years</option><option>3–5 years</option><option>5+ years</option></select></div></div><div className="form-field"><label>Previous work experience *</label><textarea name="previous_experience" required placeholder="Briefly describe relevant roles or projects" /></div><div className="form-field"><label>Experience with (select all that apply)</label><div className="form-field-checks"><label className="form-check"><input type="checkbox" name="exp_annotation" /> Image annotation</label>{" "}<label className="form-check"><input type="checkbox" name="exp_labeling" /> Data labeling</label>{" "}<label className="form-check"><input type="checkbox" name="exp_ai_training" /> AI training data</label>{" "}<label className="form-check"><input type="checkbox" name="exp_qa" /> Quality assurance</label>{" "}<label className="form-check"><input type="checkbox" name="exp_image_eval" /> Image evaluation</label></div></div><div className="form-row"><div className="form-field"><label>Languages spoken *</label><input type="text" name="languages" placeholder="e.g. English, Swahili" required /></div><div className="form-field"><label>Computer skills *</label>{" "}<select name="computer_skills" required><option value="">Select…</option><option>Basic</option><option>Intermediate</option><option>Advanced</option></select></div></div><div className="form-row"><div className="form-field"><label>Internet availability *</label>{" "}<select name="internet_availability" required><option value="">Select…</option><option>Stable, all day</option><option>Stable, limited hours</option><option>Occasionally unstable</option></select></div><div className="form-field"><label>Hours available per week *</label><input type="number" name="hours_per_week" min="1" max="80" required /></div></div><div className="form-field"><label>Resume / CV (PDF, DOC, or DOCX — max 10MB) *</label>{" "}<input type="file" name="resume" id="resume-input" accept=".pdf,.doc,.docx" required /></div><div id="assessment-questions">
++    <div className={"modal-overlay" + (open ? " open" : "")} id="assessment-modal" onClick={e => { if (e.target === e.currentTarget) onClose(); }}><div className="modal-box"><button className="modal-close" onClick={onClose} aria-label="Close">✕</button><h3 id="modal-title">{position ? `${position} — Application` : 'Application'}</h3><p className="modal-sub" id="modal-sub">{questions.length > 0 ? 'Tell us about yourself and complete the assessment below.' : 'Tell us about yourself and apply below.'}</p><form id="assessment-form" key={formKey} onSubmit={onSubmit}><input type="hidden" id="position-field" name="position" value={position} readOnly /><div className="form-section-label">Personal details</div><div className="form-row"><div className="form-field"><label>Full name *</label><input type="text" name="full_name" required /></div><div className="form-field"><label>Email address *</label><input type="email" name="email" required /></div></div><div className="form-row"><div className="form-field"><label>Phone number *</label><input type="tel" name="phone" required /></div><div className="form-field"><label>Country *</label><input type="text" name="country" required /></div></div><div className="form-row"><div className="form-field"><label>City *</label><input type="text" name="city" required /></div><div className="form-field"><label>Time zone *</label><input type="text" name="timezone" placeholder="e.g. GMT+3" required /></div></div><div className="form-section-label">Professional details</div><div className="form-row"><div className="form-field"><label>Current occupation *</label><input type="text" name="occupation" required /></div><div className="form-field"><label>Years of experience *</label>{" "}<select name="years_experience" required><option value="">Select…</option><option>Less than 1 year</option><option>1–2 years</option><option>3–5 years</option><option>5+ years</option></select></div></div><div className="form-field"><label>Previous work experience *</label><textarea name="previous_experience" required placeholder="Briefly describe relevant roles or projects" /></div><div className="form-field"><label>Experience with (select all that apply)</label><div className="form-field-checks"><label className="form-check"><input type="checkbox" name="exp_annotation" /> Image annotation</label>{" "}<label className="form-check"><input type="checkbox" name="exp_labeling" /> Data labeling</label>{" "}<label className="form-check"><input type="checkbox" name="exp_ai_training" /> AI training data</label>{" "}<label className="form-check"><input type="checkbox" name="exp_qa" /> Quality assurance</label>{" "}<label className="form-check"><input type="checkbox" name="exp_image_eval" /> Image evaluation</label></div></div><div className="form-row"><div className="form-field"><label>Languages spoken *</label><input type="text" name="languages" placeholder="e.g. English, Swahili" required /></div><div className="form-field"><label>Computer skills *</label>{" "}<select name="computer_skills" required><option value="">Select…</option><option>Basic</option><option>Intermediate</option><option>Advanced</option></select></div></div><div className="form-row"><div className="form-field"><label>Internet availability *</label>{" "}<select name="internet_availability" required><option value="">Select…</option><option>Stable, all day</option><option>Stable, limited hours</option><option>Occasionally unstable</option></select></div><div className="form-field"><label>Hours available per week *</label><input type="number" name="hours_per_week" min="1" max="80" required /></div></div><div className="form-field"><label>Resume / CV (PDF, DOC, or DOCX — max 10MB) *</label>{" "}<input type="file" name="resume" id="resume-input" accept=".pdf,.doc,.docx" required /></div>{questions.length > 0 && <div id="assessment-questions">
+             <div className="form-section-label">Assessment</div>
+-            {cfg.questions.map(q => (
++            {questions.map((q, i) => (
+               <div className="question-block" key={q.name}>
+-                <label>{q.label}</label>
++                <label>{`${i + 1}. ${q.label}`}</label>
+                 {q.type === 'textarea'
+                   ? <textarea name={q.name} required />
+                   : <select name={q.name} required><option value="">Select…</option>{q.options?.map(o => <option key={o}>{o}</option>)}</select>}
+               </div>
+             ))}
+-          </div><div className="modal-submit-row"><button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>{" "}<button type="submit" className="btn" id="submit-btn" disabled={busy}>{busy ? "Submitting…" : "Submit application →"}</button></div><p className={"form-msg" + (msg ? ` ${msg.kind} show` : "")} id="form-msg">{msg?.text}</p></form></div></div>
++          </div>}<div className="modal-submit-row"><button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>{" "}<button type="submit" className="btn" id="submit-btn" disabled={busy}>{busy ? "Submitting…" : "Submit application →"}</button></div><p className={"form-msg" + (msg ? ` ${msg.kind} show` : "")} id="form-msg">{msg?.text}</p></form></div></div>
+   );
+ }
+ 
+@@ -158,7 +162,7 @@ function TalentPoolModal({ open, formKey, onClose }: { open: boolean; formKey: n
+ 
+ export default function CareersModals() {
+   const [modal, setModal] = useState<OpenDetail | null>(null);
+-  const [lastAssessment, setLast] = useState<AssessmentKey>('annotation');
++  const [job, setJob] = useState<ModalJob | null>(null);
+   const [keys, setKeys] = useState({ assessment: 0, talent: 0 });
+   useBodyLock(modal !== null);
+ 
+@@ -171,10 +175,13 @@ export default function CareersModals() {
+         setModal('talent');
+         return;
+       }
+-      const { data, error } = await getSupabase().from('job_settings').select('is_open').eq('job_name', ASSESSMENTS[action].position).single();
++      // Always check the database at click time, so a job closed or unpublished a minute ago cannot be applied to.
++      const { data, error } = await getSupabase().from('cms_jobs')
++        .select('id,title,assessment,accepts_applications,application_deadline').eq('id', action.jobId).maybeSingle();
+       if (error) { console.error(error); alert('Unable to check application status. Please try again.'); return; }
+-      if (!data.is_open) { alert('Applications for this position are currently closed. Join our talent pool to be notified when it opens.'); return; }
+-      setLast(action);
++      if (!data) { alert('This position is no longer available. Join our talent pool to be notified when new roles open.'); return; }
++      if (!data.accepts_applications || deadlinePassed(data.application_deadline)) { alert('Applications for this position are currently closed. Join our talent pool to be notified when it opens.'); return; }
++      setJob({ id: data.id, title: data.title, questions: (data.assessment ?? []) as Question[] });
+       setKeys(k => ({ ...k, assessment: k.assessment + 1 }));
+       setModal(action);
+     }
+@@ -187,7 +194,7 @@ export default function CareersModals() {
+ 
+   return (
+     <>
+-      <AssessmentModal type={lastAssessment} open={modal === 'annotation' || modal === 'quality'} formKey={keys.assessment} onClose={close} />
++      <AssessmentModal job={job} open={typeof modal === 'object' && modal !== null} formKey={keys.assessment} onClose={close} />
+       <TalentPoolModal open={modal === 'talent'} formKey={keys.talent} onClose={close} />
+     </>
+   );
+diff --git a/components/admin/cms/api.ts b/components/admin/cms/api.ts
+index aa5d1b5..78bffcc 100644
+--- a/components/admin/cms/api.ts
++++ b/components/admin/cms/api.ts
+@@ -14,9 +14,11 @@ async function accessToken(): Promise<string> {
+ /** Turns database errors into something an editor can act on. */
+ export function friendlyError(e: unknown): string {
+   const msg = e instanceof Error ? e.message : typeof e === 'object' && e && 'message' in e ? String((e as { message: unknown }).message) : String(e);
++  if (/cms_jobs_slug_key/i.test(msg)) return 'That web address is already used by another job. Choose a different one.';
+   if (/cms_pages_slug_key|duplicate key/i.test(msg)) return 'That web address is already used by another page. Choose a different one.';
+-  if (/cms_pages_slug_check/i.test(msg)) return 'The web address can only use lowercase letters, numbers and single hyphens.';
+-  if (/cms_pages_title_check/i.test(msg)) return 'Enter a title (up to 200 characters).';
++  if (/(cms_pages|cms_jobs)_slug_check/i.test(msg)) return 'The web address can only use lowercase letters, numbers and single hyphens.';
++  if (/cms_(pages|jobs)_title_check/i.test(msg)) return 'Enter a title (up to 200 characters).';
++  if (/cms_jobs_display_order_check/i.test(msg)) return 'Display order must be a whole number from 0 to 9999.';
+   if (/Not authorized|42501|row-level security/i.test(msg)) return 'You do not have permission to do that.';
+   if (/MFA verification required/i.test(msg)) return 'Complete the authenticator check, then try again.';
+   if (/JWT|session/i.test(msg)) return 'Your session has expired. Sign in again.';
+diff --git a/components/admin/cms/cms.css b/components/admin/cms/cms.css
+index 8ba76bb..33230a0 100644
+--- a/components/admin/cms/cms.css
++++ b/components/admin/cms/cms.css
+@@ -63,3 +63,15 @@ textarea.cms-input{ height:auto; padding:.65rem .75rem; line-height:1.55; resize
+ .cms-dialog h2{ margin:0 0 .5rem; font-size:1.1rem; } .cms-dialog p{ margin:0 0 1.25rem; color:var(--fg2); font-size:.88rem; line-height:1.5; }
+ .cms-dialog-actions{ display:flex; justify-content:flex-end; gap:.6rem; }
+ @media (max-width:640px){ .cms-bar .adm-btn{ flex:1 1 auto; } }
++
++/* Job editor */
++.cms-two{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; } @media (max-width:760px){ .cms-two{ grid-template-columns:1fr; } }
++.cms-hint{ display:block; margin:-.35rem 0 .9rem; font-size:.78rem; color:var(--fg2); line-height:1.45; }
++.cms-qb{ display:flex; flex-direction:column; gap:.85rem; padding-bottom:1rem; }
++.cms-qb-empty{ margin:0; font-size:.84rem; color:var(--fg2); }
++.cms-q{ border:1px solid var(--border); border-radius:var(--radius); padding:.75rem .85rem .9rem; margin:0; background:var(--bg2); }
++.cms-q legend{ font-size:.76rem; font-weight:800; padding:0 .35rem; }
++.cms-q-tools{ display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:.55rem; align-items:center; }
++.cms-q-tools .cms-select{ height:34px; }
++.cms-q-opts{ margin:.6rem 0 0; }
++.cms-qb-add{ display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; } .cms-qb-add small{ color:var(--fg2); }
+diff --git a/components/admin/icons.css b/components/admin/icons.css
+index 820d710..345ff43 100644
+--- a/components/admin/icons.css
++++ b/components/admin/icons.css
+@@ -14,3 +14,4 @@
+ .nav-security{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%203%204%206v6c0%205%203.4%208.4%208%209%204.6-.6%208-4%208-9V6z'/%3E%3C/svg%3E")}
+ .nav-syshealth{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='4'%20width='18'%20height='7'%20rx='2'/%3E%3Crect%20x='3'%20y='13'%20width='18'%20height='7'%20rx='2'/%3E%3Cpath%20d='M7%207.5h.01M7%2016.5h.01'/%3E%3C/svg%3E")}
+ .nav-pages{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='9'/%3E%3Cpath%20d='M3%2012h18M12%203a14%2014%200%200%201%200%2018M12%203a14%2014%200%200%200%200%2018'/%3E%3C/svg%3E")}
++.nav-jobs{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='7'%20width='18'%20height='13'%20rx='2'/%3E%3Cpath%20d='M9%207V5a2%202%200%200%201%202-2h2a2%202%200%200%201%202%202v2M3%2013h18'/%3E%3C/svg%3E")}
+diff --git a/components/admin/views.tsx b/components/admin/views.tsx
+index 66cdba3..9f06572 100644
+--- a/components/admin/views.tsx
++++ b/components/admin/views.tsx
+@@ -3,12 +3,14 @@ import type { Member } from '@/lib/admin/auth';
+ import type { TabId } from '@/lib/admin/tabs';
+ import Dashboard from './Dashboard';
+ import PagesManager from './cms/PagesManager';
++import JobsManager from './cms/JobsManager';
+ 
+ /** React implementations of migrated tabs. Add a case here and set `native: true` for the tab in lib/admin/tabs.ts. */
+ export function NativeView({ tab, member, go, openApp }: { tab: TabId; member: Member; go: (tab: TabId) => void; openApp: (id: string) => void }) {
+   switch (tab) {
+     case 'dashboard': return <Dashboard member={member} go={go} openApp={openApp} />;
+     case 'pages': return <PagesManager />;
++    case 'jobs': return <JobsManager />;
+     default: return <div className="adm-empty">The {tab} page has not been migrated yet.</div>;
+   }
+ }
+diff --git a/content/careers.ts b/content/careers.ts
+index 044b2a1..6bc74ee 100644
+--- a/content/careers.ts
++++ b/content/careers.ts
+@@ -1,55 +1,6 @@
+ export type Question = { name: string; label: string; type: 'textarea' | 'select'; options?: string[] };
+ 
+-export const ASSESSMENTS = {
+-  annotation: {
+-    position: 'Image Annotation Specialist',
+-    title: 'Image Annotation Specialist — Application',
+-    sub: 'Tell us about yourself and complete the annotation assessment below.',
+-    questions: [
+-      { name: 'q1', label: '1. Explain what image annotation means and why accuracy matters.', type: 'textarea' },
+-      { name: 'q2', label: '2. An object is partially hidden in an image. How would you decide whether to annotate it?', type: 'textarea' },
+-      { name: 'q3', label: '3. If annotation instructions are unclear, what steps would you take?', type: 'textarea' },
+-      { name: 'q4', label: '4. Two annotators label the same image differently. How would you resolve the difference?', type: 'textarea' },
+-      { name: 'q5', label: '5. What methods do you use to maintain accuracy during repetitive annotation work?', type: 'textarea' },
+-      { name: 'q6', label: '6. Which approach best describes correct bounding-box annotation?', type: 'select', options: [
+-        'Box drawn loosely around the general area of the object',
+-        'Box drawn tightly to the visible edges of the object, including visible occluded parts',
+-        'Box drawn only around the most visible 50% of the object',
+-        'Box skipped if the object is partially hidden',
+-      ] },
+-      { name: 'q7', label: "7. You review a labeled image and find an object category is wrong but the box placement is correct. What's the best action?", type: 'select', options: [
+-        'Leave it as is since the box is correct',
+-        'Delete the annotation entirely',
+-        'Correct the category label while keeping the accurate box',
+-        'Flag the entire image as unusable',
+-      ] },
+-    ] as Question[],
+-  },
+-  quality: {
+-    position: 'Image Quality Assessment Specialist',
+-    title: 'Image Quality Assessment Specialist — Application',
+-    sub: 'Tell us about yourself and complete the image quality assessment below.',
+-    questions: [
+-      { name: 'q1', label: '1. What makes an image high quality?', type: 'textarea' },
+-      { name: 'q2', label: "2. Compare two images mentally from a recent project you've seen — explain how you'd decide which is better and why.", type: 'textarea' },
+-      { name: 'q3', label: '3. Rate how important each factor is to you when evaluating images (Realism, Sharpness, Lighting, Composition, Accuracy) — explain your priority order.', type: 'textarea' },
+-      { name: 'q4', label: '4. Which of these is NOT typically a visual defect to flag in AI-generated images?', type: 'select', options: [
+-        'Blur or distortion',
+-        'Incorrect or extra objects',
+-        'Natural lighting variation across a scene',
+-        'Unrealistic anatomical or structural details',
+-      ] },
+-      { name: 'q5', label: '5. When two images are close in quality, what should guide your final decision?', type: 'select', options: [
+-        'Personal preference only',
+-        'Whichever image was generated first',
+-        'Objective criteria: realism, clarity, composition, and accuracy against the brief',
+-        'Image file size',
+-      ] },
+-      { name: 'q6', label: '6. Explain your reasoning process when selecting the better of two similar images.', type: 'textarea' },
+-    ] as Question[],
+-  },
+-} as const;
+-
+-export type AssessmentKey = keyof typeof ASSESSMENTS;
++// Job openings and their assessment questions are managed in Admin → Website → Job openings (table cms_jobs).
+ export const OPEN_EVENT = 'careers:open';
+-export type OpenDetail = AssessmentKey | 'talent';
++/** 'talent' opens the talent pool form; { jobId } opens the application form for that job. */
++export type OpenDetail = 'talent' | { jobId: string };
+diff --git a/lib/admin/tabs.ts b/lib/admin/tabs.ts
+index 21d0520..43f3903 100644
+--- a/lib/admin/tabs.ts
++++ b/lib/admin/tabs.ts
+@@ -3,7 +3,7 @@
+ // its component to components/admin/views.tsx and setting native: true here.
+ export type TabId =
+   | 'dashboard' | 'applications' | 'talent' | 'pipeline' | 'tasks' | 'leave' | 'calendar' | 'insights'
+-  | 'pages'
++  | 'pages' | 'jobs'
+   | 'members' | 'assignments' | 'activity' | 'reports' | 'security' | 'syshealth';
+ 
+ export type TabDef = { id: TabId; label: string; group: 'Overview' | 'Recruitment' | 'Website' | 'Workspace' | 'Administration'; adminOnly?: boolean; native?: boolean };
+@@ -14,6 +14,7 @@ export const TABS: TabDef[] = [
+   { id: 'talent', label: 'Talent Pool', group: 'Recruitment' },
+   { id: 'pipeline', label: 'Pipeline', group: 'Recruitment' },
+   { id: 'pages', label: 'Website pages', group: 'Website', adminOnly: true, native: true },
++  { id: 'jobs', label: 'Job openings', group: 'Website', adminOnly: true, native: true },
+   { id: 'tasks', label: 'Tasks', group: 'Workspace' },
+   { id: 'leave', label: 'Leave', group: 'Workspace' },
+   { id: 'calendar', label: 'Calendar', group: 'Workspace' },
+diff --git a/lib/cms/revalidation.ts b/lib/cms/revalidation.ts
+index a15ddb2..f3b0f6d 100644
+--- a/lib/cms/revalidation.ts
++++ b/lib/cms/revalidation.ts
+@@ -15,6 +15,8 @@ export function revalidationTargets(table: string, slug?: string | null): Revali
+         paths: [...(cleanSlug ? [pagePath(cleanSlug)] : []), '/sitemap.xml'],
+         tags: ['cms:pages', ...(cleanSlug ? [`cms:page:${cleanSlug}`] : [])],
+       };
++    case 'cms_jobs':
++      return { paths: ['/careers'], tags: ['cms:jobs'] };
+     default:
+       return null;
+   }
+diff --git a/lib/cms/types.ts b/lib/cms/types.ts
+index c0310a6..c333b63 100644
+--- a/lib/cms/types.ts
++++ b/lib/cms/types.ts
+@@ -13,7 +13,7 @@ export const CMS_STATUS_LABEL: Record<CmsStatus, string> = {
+ };
+ 
+ /** Tables the generic cms_set_status / cms_delete_content RPCs accept. Keep in step with cms_private.resolve_content_table(). */
+-export type CmsContentTable = 'cms_pages';
++export type CmsContentTable = 'cms_pages' | 'cms_jobs';
+ 
+ export type CmsPage = {
+   id: string;
+diff --git a/public/_legacy/admin.html b/public/_legacy/admin.html
+index 5af3ccf..22f14a9 100644
+--- a/public/_legacy/admin.html
++++ b/public/_legacy/admin.html
+@@ -3068,6 +3068,14 @@ async function exportInsightsPDF() {
+     return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+   }
+ 
++  // Question text for an answer key (q1, q2...), from the questions saved with the application when it was submitted.
++  // Older applications have no saved questions, so they keep showing just "Question N".
++  function questionLabel(app, key) {
++    const snap = Array.isArray(app.assessment_snapshot) ? app.assessment_snapshot : [];
++    const q = snap.find(x => x && x.name === key);
++    return q && q.label ? ': ' + esc(q.label) : '';
++  }
++
+   function fmtDateTime(iso) {
+     if (!iso) return '—';
+     return new Date(iso).toLocaleString('en-GB', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+@@ -3909,7 +3917,7 @@ renderTalentPool();
+         <div class="profile-card panel-section" style="margin-top:1.25rem;">
+           <div class="panel-section-title">Assessment answers</div>
+           ${Object.keys(answers).length
+-            ? Object.entries(answers).map(([k,v]) => `<div class="qa-item"><div class="qa-q">Question ${k.replace('q','')}</div><div class="qa-a">${esc(v)}</div></div>`).join('')
++            ? Object.entries(answers).map(([k,v]) => `<div class="qa-item"><div class="qa-q">Question ${k.replace('q','')}${questionLabel(app,k)}</div><div class="qa-a">${esc(v)}</div></div>`).join('')
+             : '<p style="color:var(--fg2);font-size:.875rem;">No answers recorded.</p>'}
+         </div>
+       </div>
